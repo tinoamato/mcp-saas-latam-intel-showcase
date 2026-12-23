@@ -1,0 +1,179 @@
+{
+  "name": "Weekly Competitor SaaS & LATAM E-Com Alerts (Apify MCP Actor)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Weekly Schedule (Mon 09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/tinoamato~mcp-saas-latam-intel/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"latam_ecom_monitor\",\n  \"urls\": [\n    \"https://competitor-store.example/productos\"\n  ],\n  \"maxConcurrency\": 4,\n  \"mockMode\": false\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Run Apify Intel Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-alerts-or-deltas",
+              "leftValue": "={{ (($json.alerts || []).length + ($json.priceDeltas || []).length) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Has Price or Stock Alerts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst alerts = item.alerts || [];\nconst deltas = item.priceDeltas || [];\nconst billing = item.billing || {};\n\nconst lines = [\n  `*Competitive Intel Alert* — ${item.pageTitle || item.url}`,\n  `Mode: \\`${item.mode}\\` | Captured: ${item.capturedAt}`,\n];\n\nif (deltas.length) {\n  lines.push('\\n*SaaS Price Deltas:*');\n  for (const d of deltas) {\n    lines.push(`• ${d.planName}: ${d.changeType} (${d.previousPriceMonthlyUsd ?? '?'} -> ${d.currentPriceMonthlyUsd ?? '?'}, ${d.deltaPercent ?? 'n/a'}%)`);\n  }\n}\n\nif (alerts.length) {\n  lines.push('\\n*E-Com Catalog Alerts:*');\n  for (const a of alerts) {\n    lines.push(`• [${(a.severity || 'info').toUpperCase()}] ${a.type} — ${a.productName || a.sku} (${a.previousPrice ?? '?'} -> ${a.currentPrice ?? '?'})`);\n  }\n}\n\nif (item.aiInsights?.summary) {\n  lines.push(`\\n*Summary:* ${item.aiInsights.summary}`);\n}\n\nif (billing.totalUsd !== undefined) {\n  lines.push(`\\n_Run cost: $${Number(billing.totalUsd).toFixed(4)} USD_`);\n}\n\nreturn [{ json: { text: lines.join('\\n'), rawItem: item } }];"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Format Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Post to Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1260, 220]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule (Mon 09:00)": {
+      "main": [
+        [
+          {
+            "node": "Run Apify Intel Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify Intel Actor": {
+      "main": [
+        [
+          {
+            "node": "Has Price or Stock Alerts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Price or Stock Alerts?": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "mcp"
+    },
+    {
+      "name": "competitive-intelligence"
+    }
+  ]
+}

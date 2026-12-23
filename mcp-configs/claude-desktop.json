@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mcp-saas-latam-intel": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=tinoamato/mcp-saas-latam-intel",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}

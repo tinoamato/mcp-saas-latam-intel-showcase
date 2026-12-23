@@ -1,0 +1,14 @@
+{
+  "name": "mcp-saas-latam-intel-ts-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-SDK TypeScript example calling tinoamato/mcp-saas-latam-intel via Apify Run-Sync API.",
+  "scripts": {
+    "start": "tsx run-saas-audit.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "@types/node": "^22.10.0"
+  }
+}

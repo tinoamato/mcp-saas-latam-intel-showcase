@@ -1,0 +1,32 @@
+{
+  "name": "Clay HTTP API Enrichment — MCP Competitive SaaS & LATAM E-Com Intelligence",
+  "description": "Enrich outbound competitor tables in Clay using tinoamato/mcp-saas-latam-intel via Apify Run-Sync API.",
+  "method": "POST",
+  "endpoint": "https://api.apify.com/v2/acts/tinoamato~mcp-saas-latam-intel/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer {{APIFY_TOKEN}}",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "mode": "saas_intel",
+    "urls": [
+      "{{competitor_pricing_url}}"
+    ],
+    "maxConcurrency": 4,
+    "mockMode": false
+  },
+  "recommendedOutputColumnMapping": {
+    "executive_summary": "$[0].aiInsights.summary",
+    "price_deltas": "$[0].priceDeltas",
+    "pain_points": "$[0].aiInsights.painPoints",
+    "buying_objections": "$[0].aiInsights.buyingObjections",
+    "strategic_opportunities": "$[0].aiInsights.strategicOpportunities",
+    "ecom_alerts": "$[0].alerts",
+    "run_cost_usd": "$[0].billing.totalUsd"
+  },
+  "notes": [
+    "Set mode to 'latam_ecom_monitor' when enriching Tiendanube/Nuvemshop or VTEX storefront URLs.",
+    "Optionally include 'userGeminiApiKey' in the JSON body for BYOK Gemini enrichment with zero LLM markup.",
+    "Set 'mockMode': true during Clay column setup to verify JSON path mappings before running on live credits."
+  ]
+}
