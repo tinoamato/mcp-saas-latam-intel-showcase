@@ -4,6 +4,8 @@
 [![MCP Compatible](https://img.shields.io/badge/MCP-Streamable_HTTP_%26_stdio-6E56CF?style=flat-square)](https://mcp.apify.com/?tools=tinoamato/mcp-saas-latam-intel)
 [![Pricing](https://img.shields.io/badge/Billing-Pay--Per--Event-2EA44F?style=flat-square)](https://apify.com/tinoamato/mcp-saas-latam-intel)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tinoamato-mcp-saas-latam-intel-showcase-c85442f7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tinoamato-mcp-saas-latam-intel-showcase-c85442f7)
+
 
 Official integration examples, MCP client configurations, and automation templates for **[MCP Competitive SaaS & LATAM E-Com Intelligence](https://apify.com/tinoamato/mcp-saas-latam-intel)** — an MCP-ready Apify Actor that turns public SaaS pricing pages, changelogs, reviews, and LATAM e-commerce storefronts into **deterministic JSON diffs**.
 
